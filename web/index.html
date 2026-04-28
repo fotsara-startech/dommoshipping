@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO Meta -->
+  <title>Dommo Global Shipping — Transitaire Europe-Afrique | Kerava, Finlande</title>
+  <meta name="description" content="Dommo Global Shipping Oy, transitaire finlandais basé à Kerava. Spécialisé dans l'export de véhicules et le transport de conteneurs entre l'Europe et l'Afrique. Y-tunnus: 3615520-7">
+  <meta name="keywords" content="freight forwarding Finland Africa, export voiture Europe Afrique, container shipping Finland, transitaire finlandais Afrique, vehicle export diaspora africaine, dommoshipping.com">
+  <meta name="author" content="Dommo Global Shipping Oy">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Dommo Global Shipping — Votre pont logistique Europe-Afrique">
+  <meta property="og:description" content="Transitaire finlandais spécialisé dans l'export de véhicules et le transport par conteneurs entre l'Europe et l'Afrique.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dommoshipping.com">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="fr" href="https://dommoshipping.com">
+  <link rel="alternate" hreflang="en" href="https://dommoshipping.com">
+  <link rel="alternate" hreflang="fi" href="https://dommoshipping.com">
+
+  <!-- Schema.org LocalBusiness -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Dommo Global Shipping Oy",
+    "description": "Freight forwarding company specializing in vehicle export and container shipping between Europe and Africa.",
+    "url": "https://dommoshipping.com",
+    "telephone": "+358445244330",
+    "email": "contact@dommoshipping.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Velhokuja 5",
+      "addressLocality": "Kerava",
+      "postalCode": "04230",
+      "addressCountry": "FI"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 60.4042,
+      "longitude": 25.1042
+    },
+    "foundingDate": "2026-04-16",
+    "areaServed": ["Europe", "Africa"]
+  }
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <!-- Google Fonts preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <style>
+    body {
+      margin: 0;
+      background-color: #0A2D5E;
+    }
+    #loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #loading span {
+      color: #F59E0B;
+      font-family: sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: #F59E0B;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="spinner"></div>
+    <span>Dommo Global Shipping</span>
+  </div>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('loading').remove();
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
