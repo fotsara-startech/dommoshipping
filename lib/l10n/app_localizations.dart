@@ -373,7 +373,7 @@ abstract class AppLocalizations {
   /// No description provided for @service1Pricing.
   ///
   /// In fr, this message translates to:
-  /// **'Commission : 300€ à 1 000€ par véhicule'**
+  /// **'Commission : 1 - 12% du prix du transport'**
   String get service1Pricing;
 
   /// No description provided for @service2Detail1.

@@ -45,7 +45,7 @@
   "service1Detail1": "Gestion des documents d'exportation",
   "service1Detail2": "Coordination avec les terminaux portuaires",
   "service1Detail3": "Transport des véhicules jusqu'au port",
-  "service1Pricing": "Commission : 300€ à 1 000€ par véhicule",
+  "service1Pricing": "Commission : 1 - 12% du prix du transport",
   "service2Detail1": "Optimisation du remplissage du conteneur",
   "service2Detail2": "Suivi du conteneur en temps réel",
   "service2Detail3": "Documentation complète et dédouanement",

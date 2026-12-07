@@ -157,7 +157,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get service1Detail3 => 'Transport des véhicules jusqu\'au port';
 
   @override
-  String get service1Pricing => 'Commission : 300€ à 1 000€ par véhicule';
+  String get service1Pricing => 'Commission : 1 - 12% du prix du transport';
 
   @override
   String get service2Detail1 => 'Optimisation du remplissage du conteneur';

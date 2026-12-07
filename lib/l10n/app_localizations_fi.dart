@@ -156,7 +156,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get service1Detail3 => 'Ajoneuvojen kuljetus satamaan';
 
   @override
-  String get service1Pricing => 'Provisio: 300€–1 000€ per ajoneuvo';
+  String get service1Pricing => 'Provisio: 1 - 12% kuljetuksen hinnasta';
 
   @override
   String get service2Detail1 => 'Kontin lastauksen optimointi';
