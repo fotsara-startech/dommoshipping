@@ -1,0 +1,408 @@
+@import "tailwindcss";
+
+/* =========================================================
+   NORDIC CARGO — design tokens
+   Dommo Global Shipping Oy
+   Encre nordique + sable africain + terracotta
+   ========================================================= */
+
+@theme {
+  /* ---- Couleurs ---- */
+  --color-sand-50:  #FDFCFA;
+  --color-sand-100: #FAF7F2;   /* fond principal */
+  --color-sand-200: #F3EEE5;
+  --color-sage-100: #E8E4DB;   /* cartes, aplats */
+  --color-sage-200: #D9D3C7;   /* filets */
+
+  --color-ink-900:  #0B1C33;   /* texte, sections pleines */
+  --color-ink-800:  #13294A;
+  --color-ink-700:  #1C3454;
+  --color-ink-500:  #4A5A72;
+  --color-ink-400:  #6E7A8C;   /* texte secondaire */
+
+  --color-baltic-600: #1F5FA8; /* accent froid, liens */
+  --color-baltic-500: #2D74C4;
+  --color-baltic-100: #E3EDF8;
+
+  --color-terra-700: #B84E1E;
+  --color-terra-600: #D35F28;  /* CTA, chiffres cles */
+  --color-terra-500: #E2733D;
+  --color-terra-100: #FAEBE1;
+
+  --color-success:  #2F7D5B;
+
+  /* ---- Typographie ---- */
+  --font-display: "Instrument Sans", "Inter Tight", system-ui, sans-serif;
+  --font-sans:    "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Echelle fluide */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-h1: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.03em;
+
+  --text-h2: clamp(1.75rem, 1.2rem + 2.1vw, 2.75rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.025em;
+
+  --text-h3: clamp(1.25rem, 1.05rem + 0.75vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1;
+  --text-label--letter-spacing: 0.14em;
+
+  /* ---- Respiration ---- */
+  --spacing-section: clamp(4.5rem, 2rem + 9vw, 9rem);
+  --spacing-gutter: clamp(1.25rem, 0.5rem + 3vw, 5rem);
+
+  /* ---- Divers ---- */
+  --radius-card: 2px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-sand-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background-color: var(--color-terra-600);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-baltic-600);
+    outline-offset: 3px;
+  }
+}
+
+/* =========================================================
+   Composants — geste graphique Nordic Cargo
+   ========================================================= */
+
+@layer components {
+  /* Conteneur : large, avec gouttieres fluides */
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .shell-narrow {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* Micro-label mono numerote : 01 / SERVICES */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-ink-400);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background-color: var(--color-terra-600);
+  }
+  .eyebrow-on-ink { color: rgba(255, 255, 255, 0.55); }
+
+  /* Filet 1px — remplace les ombres portees */
+  .rule { height: 1px; background-color: var(--color-sage-200); border: 0; }
+  .rule-on-ink { height: 1px; background-color: rgba(255, 255, 255, 0.14); border: 0; }
+
+  /* Boutons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.875rem 1.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    border-radius: var(--radius-card);
+    transition: all 0.28s var(--ease-out-soft);
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background-color: var(--color-terra-600);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background-color: var(--color-terra-700);
+    transform: translateY(-1px);
+  }
+
+  .btn-ink {
+    background-color: var(--color-ink-900);
+    color: #fff;
+  }
+  .btn-ink:hover {
+    background-color: var(--color-ink-700);
+    transform: translateY(-1px);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: var(--color-ink-900);
+    box-shadow: inset 0 0 0 1px var(--color-sage-200);
+  }
+  .btn-outline:hover {
+    box-shadow: inset 0 0 0 1px var(--color-ink-900);
+    background-color: var(--color-sand-200);
+  }
+
+  .btn-ghost-light {
+    background-color: transparent;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  }
+  .btn-ghost-light:hover {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Lien flechee editorial */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-baltic-600);
+    transition: gap 0.28s var(--ease-out-soft);
+  }
+  .link-arrow:hover { gap: 0.875rem; }
+
+  /* Carte = aplat, jamais d'ombre */
+  .flat-card {
+    position: relative;
+    background-color: var(--color-sand-50);
+    box-shadow: inset 0 0 0 1px var(--color-sage-200);
+    border-radius: var(--radius-card);
+    transition:
+      background-color 0.35s var(--ease-out-soft),
+      box-shadow 0.35s var(--ease-out-soft),
+      transform 0.35s var(--ease-out-soft);
+  }
+  .flat-card:hover {
+    background-color: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-ink-900);
+    transform: translateY(-4px);
+  }
+  /* Trait terracotta qui se deploie en haut de la carte */
+  .flat-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 2px;
+    width: 100%;
+    background-color: var(--color-terra-600);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.45s var(--ease-out-soft);
+  }
+  .flat-card:hover::after { transform: scaleX(1); }
+
+  /* Lien de navigation : soulignement qui pousse depuis la gauche */
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 2px;
+    width: 100%;
+    background-color: var(--color-terra-600);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s var(--ease-out-soft);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after { transform: scaleX(1); }
+
+  /* Ligne de liste qui se teinte au survol */
+  .row-hover {
+    transition: padding-left 0.4s var(--ease-out-soft),
+                color 0.3s var(--ease-out-soft);
+  }
+  .row-hover:hover { padding-left: 0.75rem; }
+
+  /* Soulignement terracotta sur mot-cle */
+  .underline-terra {
+    background-image: linear-gradient(var(--color-terra-600), var(--color-terra-600));
+    background-size: 100% 2px;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    padding-bottom: 0.08em;
+  }
+
+  /* Section pleine encre */
+  .on-ink {
+    background-color: var(--color-ink-900);
+    color: #fff;
+  }
+  .on-ink h1, .on-ink h2, .on-ink h3 { color: #fff; }
+}
+
+/* =========================================================
+   Reveal au scroll — progressif, sans JS bloquant
+   ========================================================= */
+
+@layer utilities {
+  /* =======================================================
+     Systeme d'animation
+     Regles : uniquement opacity / transform / clip-path (compositables),
+     masquage conditionne a <html class="js">, et tout s'annule sous
+     prefers-reduced-motion.
+     ======================================================= */
+
+  .js [data-anim] {
+    opacity: 0;
+    transition:
+      opacity 0.85s var(--ease-out-soft),
+      transform 0.85s var(--ease-out-soft),
+      clip-path 0.95s var(--ease-out-soft);
+    transition-delay: var(--delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .js [data-anim='up'] { transform: translate3d(0, 26px, 0); }
+  .js [data-anim='right'] { transform: translate3d(-26px, 0, 0); }
+  .js [data-anim='left'] { transform: translate3d(26px, 0, 0); }
+  .js [data-anim='scale'] { transform: scale(0.97); }
+
+  /* Image qui se devoile par le bas, avec un leger zoom arriere */
+  .js [data-anim='clip'] {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.06);
+  }
+
+  /* Filet qui se trace */
+  .js [data-anim='rule'] {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s var(--ease-out-soft);
+    transition-delay: var(--delay, 0ms);
+  }
+
+  .js [data-anim].is-in {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+  .js [data-anim='rule'].is-in { transform: scaleX(1); }
+
+  /* Fin d'animation : on libere le compositeur */
+  .js [data-anim].is-done { will-change: auto; }
+
+  /* Titre revele ligne par ligne */
+  .js .line-mask { display: block; overflow: hidden; }
+  .js .line-mask > span {
+    display: block;
+    transform: translate3d(0, 105%, 0);
+    transition: transform 0.95s var(--ease-out-soft);
+    transition-delay: var(--delay, 0ms);
+  }
+  .js .line-mask.is-in > span { transform: none; }
+
+  /* Entree immediate au chargement (hero), sans attendre le scroll */
+  .js [data-anim-now] { animation: anim-rise 0.95s var(--ease-out-soft) both; }
+  .js [data-anim-now] { animation-delay: var(--delay, 0ms); }
+
+  @keyframes anim-rise {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Bandeau defilant des ports */
+  .marquee { overflow: hidden; }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  /* Fleche du corridor qui se trace en boucle lente */
+  .corridor-line {
+    stroke-dasharray: 5 7;
+    animation: corridor-flow 2.4s linear infinite;
+  }
+  @keyframes corridor-flow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-anim],
+    .js [data-anim='rule'] {
+      opacity: 1 !important;
+      transform: none !important;
+      clip-path: none !important;
+      transition: none !important;
+    }
+    .js .line-mask > span { transform: none !important; }
+    .js [data-anim-now] { animation: none !important; }
+    .marquee__track { animation: none !important; }
+    .corridor-line { animation: none !important; }
+  }
+
+  .text-balance { text-wrap: balance; }
+}

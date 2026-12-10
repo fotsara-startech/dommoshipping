@@ -1,0 +1,90 @@
+---
+/**
+ * Racine du site : aiguillage vers la langue du visiteur.
+ *
+ * Cette page n'a pas vocation a etre vue. Elle detecte la langue du navigateur
+ * (exigence du cahier des charges) et bascule vers /fr/, /en/ ou /fi/.
+ * Le <noscript> et le meta refresh garantissent le repli sans JavaScript.
+ *
+ * Alternative possible : une Cloudflare Pages Function lisant Accept-Language
+ * pour renvoyer un vrai 302 cote edge. Non retenue pour garder le site 100% statique.
+ */
+import { locales, defaultLocale, localeNames } from '../i18n/ui';
+import { site } from '../data/site';
+
+const target = `/${defaultLocale}/`;
+---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.company.name}</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site ?? site.domain).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {locales.map((l) => (
+      <link
+        rel="alternate"
+        hreflang={l}
+        href={new URL(`/${l}/`, Astro.site ?? site.domain).href}
+      />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(target, Astro.site ?? site.domain).href}
+    />
+
+    <script is:inline define:vars={{ locales, defaultLocale }}>
+      (function () {
+        try {
+          var wanted = (navigator.languages || [navigator.language || ''])
+            .map(function (l) {
+              return String(l).toLowerCase().split('-')[0];
+            })
+            .find(function (l) {
+              return locales.indexOf(l) !== -1;
+            });
+          var to = '/' + (wanted || defaultLocale) + '/';
+          window.location.replace(to + window.location.search + window.location.hash);
+        } catch (e) {
+          window.location.replace('/' + defaultLocale + '/');
+        }
+      })();
+    </script>
+
+    <style is:global>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0b1c33;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      a {
+        color: #fff;
+        margin: 0 0.75rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>
+      <div>
+        <p>{site.company.name}</p>
+        <p>
+          {locales.map((l) => (
+            <a href={`/${l}/`} hreflang={l} lang={l}>{localeNames[l]}</a>
+          ))}
+        </p>
+      </div>
+    </noscript>
+  </body>
+</html>

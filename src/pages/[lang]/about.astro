@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { useTranslations, type Locale } from '../../i18n/ui';
+import { localeParams } from '../../i18n/routing';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return localeParams();
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const t = useTranslations(locale);
+
+const values = [t('value1'), t('value2'), t('value3'), t('value4')];
+
+const legalFacts = [t('ytunnus'), t('registeredSince'), t('euCompany')];
+---
+
+<BaseLayout
+  locale={locale}
+  page="about"
+  title={t('aboutPageTitle')}
+  description={t('metaDescAbout')}
+>
+  <PageHero
+    eyebrow={`01 / ${t('navAbout')}`}
+    title={t('aboutPageTitle')}
+    lead={t('aboutTeaserText')}
+  />
+
+  <!-- ============ MISSION / VISION ============ -->
+  <section class="bg-sand-100">
+    <div class="shell py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div data-anim="up" class="lg:col-span-5">
+          <p class="eyebrow">02 / {t('aboutMissionTitle')}</p>
+          <h2 class="mt-7 text-h2">{t('aboutMissionTitle')}</h2>
+          <p class="mt-7 text-lead text-ink-500">{t('aboutMissionText')}</p>
+        </div>
+
+        <div data-anim="up" class="lg:col-span-6 lg:col-start-7 lg:pt-20">
+          <hr class="rule" />
+          <h2 class="mt-10 text-h3">{t('aboutVisionTitle')}</h2>
+          <p class="mt-5 leading-relaxed text-ink-500">{t('aboutVisionText')}</p>
+
+          <hr class="rule mt-10" />
+          <h2 class="mt-10 text-h3">{t('aboutFoundedTitle')}</h2>
+          <p class="mt-5 leading-relaxed text-ink-500">{t('aboutFoundedText')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EQUIPE ============ -->
+  <section class="bg-sand-200">
+    <div class="shell py-section">
+      <p data-anim="up" class="eyebrow">03 / {t('teamTitle')}</p>
+
+      <div data-anim="up" class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-4">
+          <!-- TODO client : photo du gerant a fournir -->
+          <div
+            class="flex aspect-[4/5] w-full items-center justify-center bg-sage-100"
+            aria-hidden="true"
+          >
+            <span class="font-display text-[4rem] tracking-tight text-ink-400">
+              {t('ceoName').split(' ').map((w) => w[0]).slice(0, 2).join('')}
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 lg:col-start-6 lg:self-end">
+          <h2 class="text-h2">{t('ceoName')}</h2>
+          <p class="mt-4 font-mono text-label uppercase tracking-[0.14em] text-terra-600">
+            {t('ceoRole')}
+          </p>
+          <p class="mt-8 max-w-xl leading-relaxed text-ink-500">
+            {t('aboutFoundedText')}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEGALITE & CONFIANCE ============ -->
+  <section class="on-ink">
+    <div class="shell py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div data-anim="up" class="lg:col-span-5">
+          <p class="eyebrow eyebrow-on-ink">04 / {t('trustLabel')}</p>
+          <h2 class="mt-7 text-h2">{t('legalTitle')}</h2>
+          <p class="mt-7 text-lead text-white/60">{t('legalText')}</p>
+        </div>
+
+        <dl data-anim="up" class="lg:col-span-6 lg:col-start-7">
+          {legalFacts.map((fact, i) => (
+            <div
+              class={`py-6 ${i > 0 ? 'border-t border-white/12' : ''}`}
+            >
+              <dd class="text-lead text-white">{fact}</dd>
+            </div>
+          ))}
+          <div class="border-t border-white/12 py-6">
+            <dd class="text-lead text-white">{site.company.legalForm}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALEURS ============ -->
+  <section class="bg-sand-100">
+    <div class="shell py-section">
+      <p data-anim="up" class="eyebrow">05 / {t('valuesTitle')}</p>
+
+      <ul class="mt-12 grid gap-px bg-sage-200 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v, i) => (
+          <li data-anim="up" class="bg-sand-100 px-6 py-12 text-center lg:py-16">
+            <span class="font-mono text-label uppercase tracking-[0.14em] text-terra-600">
+              0{i + 1}
+            </span>
+            <p class="mt-6 font-display text-h3 tracking-tight">{v}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} />
+</BaseLayout>

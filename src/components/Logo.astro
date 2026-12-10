@@ -1,0 +1,48 @@
+---
+interface Props {
+  variant?: 'ink' | 'light';
+  class?: string;
+}
+const { variant = 'ink', class: className = '' } = Astro.props;
+
+const wordColor = variant === 'ink' ? 'var(--color-ink-900)' : '#ffffff';
+const subColor =
+  variant === 'ink' ? 'var(--color-ink-400)' : 'rgba(255,255,255,0.6)';
+const ringColor =
+  variant === 'ink' ? 'var(--color-ink-900)' : 'rgba(255,255,255,0.55)';
+---
+
+<span class={`inline-flex items-center gap-3 ${className}`}>
+  <svg
+    width="30"
+    height="30"
+    viewBox="0 0 30 30"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <circle cx="15" cy="15" r="13.25" stroke={ringColor} stroke-width="1.5" />
+    <path
+      d="M4.6 19.4C9.2 19.4 10.4 7.4 15 7.4c4.6 0 5.8 12 10.4 12"
+      stroke="var(--color-terra-600)"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <circle cx="15" cy="7.4" r="2.4" fill="var(--color-terra-600)" />
+  </svg>
+
+  <span class="flex flex-col leading-none">
+    <span
+      class="font-display text-[0.9375rem] font-bold tracking-tight"
+      style={`color:${wordColor}`}
+    >
+      Dommo Global
+    </span>
+    <span
+      class="font-mono text-[0.625rem] uppercase tracking-[0.18em] mt-[3px]"
+      style={`color:${subColor}`}
+    >
+      Shipping Oy
+    </span>
+  </span>
+</span>

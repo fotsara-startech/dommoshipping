@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations, defaultLocale } from '../i18n/ui';
+import { path } from '../i18n/routing';
+
+const locale = defaultLocale;
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  page="home"
+  title={t('notFoundTitle')}
+  description={t('notFoundText')}
+  noindex
+>
+  <section class="on-ink">
+    <div class="shell flex min-h-[70vh] flex-col justify-center py-section">
+      <p class="eyebrow eyebrow-on-ink">Erreur 404</p>
+      <h1 class="mt-7 text-display">{t('notFoundTitle')}</h1>
+      <p class="mt-7 max-w-xl text-lead text-white/60">{t('notFoundText')}</p>
+
+      <div class="mt-11 flex flex-col gap-3 sm:flex-row">
+        <a href={path(locale, 'home')} class="btn btn-primary">
+          {t('backHome')}
+        </a>
+        <a href={path(locale, 'contact')} class="btn btn-ghost-light">
+          {t('navContact')}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

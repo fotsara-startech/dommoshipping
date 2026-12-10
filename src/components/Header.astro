@@ -1,0 +1,173 @@
+---
+import Logo from './Logo.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { useTranslations, type Locale } from '../i18n/ui';
+import { navigation, path, type PageId } from '../i18n/routing';
+
+interface Props {
+  locale: Locale;
+  current: PageId;
+}
+const { locale, current } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-50 bg-sand-100/85 backdrop-blur-md transition-shadow duration-300"
+>
+  <div class="shell">
+    <div class="flex h-[4.75rem] items-center justify-between gap-6 lg:h-[5.5rem]">
+      <a
+        href={path(locale, 'home')}
+        class="shrink-0"
+        aria-label={t('appName')}
+      >
+        <Logo />
+      </a>
+
+      <!-- Navigation desktop -->
+      <nav class="hidden lg:block" aria-label={t('navHome')}>
+        <ul class="flex items-center gap-9">
+          {navigation.map((item) => {
+            const active = item.page === current;
+            return (
+              <li>
+                <a
+                  href={path(locale, item.page)}
+                  aria-current={active ? 'page' : undefined}
+                  class={`nav-link py-2 text-[0.9375rem] transition-colors duration-200 ${
+                    active
+                      ? 'font-medium text-ink-900'
+                      : 'text-ink-400 hover:text-ink-900'
+                  }`}
+                >
+                  {t(item.labelKey)}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-3 lg:gap-5">
+        <div class="hidden sm:block">
+          <LanguageSwitcher locale={locale} current={current} />
+        </div>
+
+        <a href={path(locale, 'contact')} class="btn btn-ink hidden !min-h-[2.75rem] !px-5 !text-sm lg:inline-flex">
+          {t('navQuote')}
+        </a>
+
+        <!-- Bouton menu mobile -->
+        <button
+          type="button"
+          id="menu-toggle"
+          class="-mr-2 inline-flex h-12 w-12 items-center justify-center lg:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label={t('menuOpen')}
+          data-label-open={t('menuOpen')}
+          data-label-close={t('menuClose')}
+        >
+          <span class="relative block h-4 w-6" aria-hidden="true">
+            <span
+              class="absolute left-0 top-0 h-[1.5px] w-full bg-ink-900 transition-transform duration-300"
+              data-bar="top"></span>
+            <span
+              class="absolute left-0 top-[7px] h-[1.5px] w-full bg-ink-900 transition-opacity duration-200"
+              data-bar="mid"></span>
+            <span
+              class="absolute bottom-0 left-0 h-[1.5px] w-full bg-ink-900 transition-transform duration-300"
+              data-bar="bot"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule" />
+
+  <!-- Panneau mobile -->
+  <div
+    id="mobile-menu"
+    hidden
+    class="bg-sand-100 lg:hidden"
+  >
+    <nav class="shell py-6" aria-label={t('navHome')}>
+      <ul class="flex flex-col">
+        {navigation.map((item, i) => (
+          <li class={i > 0 ? 'border-t border-sage-200' : ''}>
+            <a
+              href={path(locale, item.page)}
+              aria-current={item.page === current ? 'page' : undefined}
+              class={`flex items-center justify-between py-4 font-display text-xl tracking-tight ${
+                item.page === current ? 'text-terra-600' : 'text-ink-900'
+              }`}
+            >
+              {t(item.labelKey)}
+              <span class="font-mono text-label text-ink-400">
+                0{i + 1}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <a href={path(locale, 'contact')} class="btn btn-primary mt-7 w-full">
+        {t('navQuote')}
+      </a>
+
+      <div class="mt-7 sm:hidden">
+        <LanguageSwitcher locale={locale} current={current} />
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+function initHeader() {
+  const toggle = document.getElementById('menu-toggle');
+  const panel = document.getElementById('mobile-menu');
+  const header = document.getElementById('site-header');
+
+  if (toggle && panel) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      const next = !open;
+
+      toggle.setAttribute('aria-expanded', String(next));
+      toggle.setAttribute(
+        'aria-label',
+        (next
+          ? toggle.dataset.labelClose
+          : toggle.dataset.labelOpen) ?? ''
+      );
+      panel.hidden = !next;
+      document.documentElement.style.overflow = next ? 'hidden' : '';
+
+      const top = toggle.querySelector<HTMLElement>('[data-bar="top"]');
+      const mid = toggle.querySelector<HTMLElement>('[data-bar="mid"]');
+      const bot = toggle.querySelector<HTMLElement>('[data-bar="bot"]');
+      if (top && mid && bot) {
+        top.style.transform = next ? 'translateY(7px) rotate(45deg)' : '';
+        mid.style.opacity = next ? '0' : '';
+        bot.style.transform = next ? 'translateY(-7px) rotate(-45deg)' : '';
+      }
+    });
+  }
+
+  // Ombre portee discrete une fois le scroll amorce
+  if (header) {
+    const onScroll = () => {
+      header.classList.toggle('shadow-[0_1px_0_rgba(11,28,51,0.08)]', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+}
+
+initHeader();
+// Le DOM est remplace a chaque navigation : on relie les ecouteurs a nouveau
+document.addEventListener('astro:page-load', initHeader);
+</script>

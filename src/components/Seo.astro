@@ -1,0 +1,142 @@
+---
+import { site } from '../data/site';
+import { localeTags, useTranslations, type Locale } from '../i18n/ui';
+import { alternates, absolutePath, type PageId } from '../i18n/routing';
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+  title: string;
+  description: string;
+  /** La home porte le JSON-LD LocalBusiness complet. */
+  withBusinessSchema?: boolean;
+  noindex?: boolean;
+  /** Image de partage propre a la page (chemin absolu depuis la racine). */
+  image?: string;
+  /** JSON-LD supplementaire, specifique a la page. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  locale,
+  page,
+  title,
+  description,
+  withBusinessSchema = false,
+  noindex = false,
+  image = '/og-default.jpg',
+  schema,
+} = Astro.props;
+
+const origin = Astro.site?.href ?? site.domain;
+const canonical = absolutePath(locale, page, origin);
+const alts = alternates(page, origin);
+
+const fullTitle =
+  page === 'home'
+    ? `${site.company.shortName} — ${title}`
+    : `${title} — ${site.company.shortName}`;
+
+const t = useTranslations(locale);
+const ogImage = new URL(image, origin).href;
+
+// Le site lui-meme : aide Google a afficher le bon nom dans les resultats
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL('/#website', origin).href,
+  url: origin,
+  name: site.company.name,
+  inLanguage: localeTags[locale],
+  publisher: { '@id': new URL('/#organization', origin).href },
+};
+
+// Fil d'Ariane : Accueil > Page courante (pages internes uniquement)
+const breadcrumbSchema =
+  page === 'home'
+    ? null
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: t('navHome'),
+            item: absolutePath(locale, 'home', origin),
+          },
+          { '@type': 'ListItem', position: 2, name: title, item: canonical },
+        ],
+      };
+
+const extraSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+
+const businessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': new URL('/#organization', origin).href,
+  name: site.company.name,
+  description,
+  url: origin,
+  telephone: site.contact.phone,
+  email: site.contact.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.contact.street,
+    addressLocality: site.contact.city,
+    postalCode: site.contact.postalCode,
+    addressCountry: 'FI',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: site.contact.lat,
+    longitude: site.contact.lng,
+  },
+  founder: { '@type': 'Person', name: site.company.ceo },
+  foundingDate: site.company.foundedISO,
+  areaServed: ['Europe', 'Africa'],
+  knowsLanguage: ['fr', 'en', 'fi'],
+  identifier: { '@type': 'PropertyValue', name: 'Y-tunnus', value: site.company.ytunnus },
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+{noindex && <meta name="robots" content="noindex, follow" />}
+{!noindex && <meta name="robots" content="index, follow" />}
+
+{alts.map((a) => (
+  <link rel="alternate" hreflang={localeTags[a.locale]} href={a.href} />
+))}
+<link rel="alternate" hreflang="x-default" href={alts[0].href} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.company.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={localeTags[locale].replace('-', '_')} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={fullTitle} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{withBusinessSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(businessSchema)} />
+)}
+{withBusinessSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+)}
+{breadcrumbSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+)}
+{extraSchemas.map((s) => (
+  <script type="application/ld+json" set:html={JSON.stringify(s)} />
+))}

@@ -1,0 +1,188 @@
+---
+import { destinations, originPorts } from '../data/destinations';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  label: string;
+}
+const { locale, label } = Astro.props;
+
+const points = {
+  destinations: destinations.map((d) => ({
+    port: d.port,
+    country: d.country[locale],
+    lat: d.lat,
+    lng: d.lng,
+    service: d.service,
+  })),
+  origins: originPorts,
+};
+---
+
+<div
+  id="ports-map"
+  role="region"
+  aria-label={label}
+  data-points={JSON.stringify(points)}
+  class="aspect-[4/5] w-full bg-sand-200 sm:aspect-[16/10] lg:aspect-[16/9]"
+>
+</div>
+
+<style is:global>
+  /* Habillage Nordic Cargo de Leaflet */
+  #ports-map .leaflet-container {
+    background: var(--color-sand-200);
+    font-family: var(--font-sans);
+  }
+  /* Tuiles OSM adoucies : gris chaud, faible contraste, sous les marqueurs */
+  #ports-map .leaflet-tile-pane {
+    filter: grayscale(1) contrast(0.82) brightness(1.08) sepia(0.12);
+  }
+  #ports-map .leaflet-control-attribution {
+    background: rgba(250, 247, 242, 0.85);
+    font-size: 10px;
+    color: var(--color-ink-400);
+  }
+  #ports-map .leaflet-control-attribution a {
+    color: var(--color-baltic-600);
+  }
+  #ports-map .leaflet-bar a {
+    background: var(--color-sand-50);
+    color: var(--color-ink-900);
+    border-color: var(--color-sage-200);
+  }
+  #ports-map .dommo-pin {
+    display: block;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--color-sand-50);
+    box-shadow: 0 1px 6px rgba(11, 28, 51, 0.3);
+  }
+  #ports-map .dommo-pin--dest {
+    background: var(--color-terra-600);
+  }
+  #ports-map .dommo-pin--origin {
+    background: var(--color-baltic-600);
+  }
+  #ports-map .leaflet-popup-content-wrapper {
+    border-radius: 2px;
+    box-shadow: 0 6px 24px rgba(11, 28, 51, 0.16);
+  }
+  #ports-map .leaflet-popup-content {
+    margin: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #ports-map .dommo-popup-port {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+  #ports-map .dommo-popup-country {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-400);
+    margin-top: 2px;
+  }
+</style>
+
+<script>
+  import 'leaflet/dist/leaflet.css';
+
+function initPortsMap() {
+  const el = document.getElementById('ports-map');
+
+  if (el && el.dataset.points && !el.dataset.ready) {
+    el.dataset.ready = '1';
+    const points = JSON.parse(el.dataset.points) as {
+      destinations: {
+        port: string;
+        country: string;
+        lat: number;
+        lng: number;
+        service: string;
+      }[];
+      origins: { id: string; port: string; lat: number; lng: number }[];
+    };
+
+    let loaded = false;
+
+    const boot = async () => {
+      if (loaded) return;
+      loaded = true;
+
+      // Chargement differe : Leaflet n'arrive que si la carte entre dans le viewport
+      const L = (await import('leaflet')).default;
+
+      const map = L.map(el, {
+        scrollWheelZoom: false,
+        zoomControl: true,
+        attributionControl: true,
+      });
+
+      // Tuiles OpenStreetMap : aucune cle d'API requise.
+      // Desaturees en CSS pour rester dans la palette Nordic Cargo.
+      // TODO prod : si le trafic grimpe, passer sur un fournisseur dedie
+      // (MapTiler, Carto) — la politique d'usage d'OSM vise les petits sites.
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 10,
+        minZoom: 2,
+      }).addTo(map);
+
+      const pin = (kind: 'dest' | 'origin') =>
+        L.divIcon({
+          className: '',
+          html: `<span class="dommo-pin dommo-pin--${kind}"></span>`,
+          iconSize: [13, 13],
+          iconAnchor: [6, 6],
+          popupAnchor: [0, -8],
+        });
+
+      const all: [number, number][] = [];
+
+      points.destinations.forEach((d) => {
+        all.push([d.lat, d.lng]);
+        L.marker([d.lat, d.lng], { icon: pin('dest'), title: d.port })
+          .addTo(map)
+          .bindPopup(
+            `<span class="dommo-popup-port">${d.port}</span><span class="dommo-popup-country">${d.country}</span>`
+          );
+      });
+
+      points.origins.forEach((o) => {
+        all.push([o.lat, o.lng]);
+        L.marker([o.lat, o.lng], { icon: pin('origin'), title: o.port })
+          .addTo(map)
+          .bindPopup(`<span class="dommo-popup-port">${o.port}</span>`);
+      });
+
+      map.fitBounds(L.latLngBounds(all), { padding: [40, 40] });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            boot();
+          }
+        },
+        { rootMargin: '200px' }
+      );
+      io.observe(el);
+    } else {
+      boot();
+    }
+  }
+}
+
+initPortsMap();
+document.addEventListener('astro:page-load', initPortsMap);
+</script>
