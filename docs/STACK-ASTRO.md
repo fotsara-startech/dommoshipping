@@ -185,3 +185,60 @@ En place et verifie sur le HTML produit :
   prevoir MapTiler ou Carto avec cle si le trafic augmente.
 - **Relecture native** des textes anglais et finnois ajoutes pour la refonte.
 - **Lighthouse** a mesurer sur l'URL de deploiement, pas en developpement.
+
+
+---
+
+## Preversion de validation : nouveau.dommoshipping.com
+
+La branche `redesign/astro` est deployee sur un sous-domaine dedie, pour
+validation avant mise en production. Le site de production sur `main` n'est
+jamais touche.
+
+### Ce que fait le build
+
+Deux variables pilotent la difference, lues dans
+[src/data/env.ts](../src/data/env.ts) :
+
+| Variable | Production (`main`) | Preversion (`redesign/**`) |
+|---|---|---|
+| `SITE_URL` | `https://dommoshipping.com` | `https://nouveau.dommoshipping.com` |
+| `PREVIEW` | `0` | `1` |
+
+Consequences sur la preversion :
+
+- URL canoniques, `hreflang` et `og:image` pointent vers le sous-domaine, pas
+  vers la production ;
+- toutes les pages portent `noindex, nofollow` ;
+- aucun sitemap n'est genere ;
+- `robots.txt` **autorise** l'exploration. C'est volontaire : une balise
+  `noindex` ne sert a rien si le robot n'a pas le droit de lire la page.
+  Un `Disallow: /` produirait l'inverse de l'effet recherche — Google pourrait
+  afficher l'URL sans jamais voir le `noindex`.
+
+Le workflow verifie la sortie avant de deployer et echoue si la production
+part en `noindex` ou si la preversion part en indexable.
+
+### Mise en place du sous-domaine (une seule fois, dans Cloudflare)
+
+Cloudflare Pages ne permet pas d'attacher directement un domaine a une
+branche. La methode documentee passe par l'alias de branche :
+
+1. Attendre qu'un deploiement de `redesign/astro` ait reussi.
+2. Dans **Workers & Pages → dommoshipping → Custom domains**, ajouter
+   `nouveau.dommoshipping.com` et l'activer. Cloudflare cree un enregistrement
+   CNAME vers `dommoshipping.pages.dev`.
+3. Dans **DNS**, modifier la cible de ce CNAME pour
+   `redesign-astro.dommoshipping.pages.dev` (l'alias de la branche : les
+   caracteres non alphanumeriques deviennent des tirets).
+4. Verifier que l'enregistrement est **proxifie** (nuage orange). Sans cela,
+   le sous-domaine retombe sur la branche de production.
+
+Le domaine est deja sur les serveurs de noms Cloudflare
+(`todd` / `harlee.ns.cloudflare.com`), la condition est donc remplie.
+
+### Avant de presenter au client
+
+Le formulaire affichera son message d'erreur tant que `RESEND_API_KEY` n'est
+pas definie pour l'environnement **Preview** du projet Pages. Les coordonnees
+directes restent proposees en secours.

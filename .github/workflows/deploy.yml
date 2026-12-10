@@ -18,21 +18,48 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           # Astro 7 exige Node >= 22.23.4
           node-version: '22'
           cache: 'npm'
 
-      # Passer a `npm ci` des que package-lock.json est commite.
+      # `npm ci` et non `npm install` : installation deterministe depuis le
+      # lockfile. `npm install` echouait ici sur "Exit handler never called",
+      # un bug de npm lors de la reconciliation de l'arbre de dependances.
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
+      # main            -> dommoshipping.com, pages indexables
+      # redesign/**     -> nouveau.dommoshipping.com, tout en noindex
+      #
+      # Sans SITE_URL, la preversion afficherait des URL canoniques et des
+      # hreflang pointant vers la production. Sans PREVIEW, Google indexerait
+      # deux copies du meme contenu, qui se feraient concurrence.
       - name: Build
+        env:
+          SITE_URL: >-
+            ${{ github.ref_name == 'main'
+                && 'https://dommoshipping.com'
+                || 'https://nouveau.dommoshipping.com' }}
+          PREVIEW: ${{ github.ref_name == 'main' && '0' || '1' }}
         run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/fr/index.html || { echo "Page d'accueil absente"; exit 1; }
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            grep -q 'content="index, follow"' dist/fr/index.html \
+              || { echo "La production ne doit pas etre en noindex"; exit 1; }
+            test -f dist/sitemap-index.xml || { echo "Sitemap absent"; exit 1; }
+          else
+            grep -q 'content="noindex, nofollow"' dist/fr/index.html \
+              || { echo "La preversion doit etre en noindex"; exit 1; }
+          fi
+          echo "Sortie conforme pour la branche ${{ github.ref_name }}"
 
       # Cree le projet Pages au premier passage.
       # Echoue silencieusement ensuite : le projet existe deja.
@@ -44,8 +71,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages project create dommoshipping --production-branch=main
 
-      # main -> production ; redesign/** -> URL de preview dediee,
-      # pratique pour faire valider la refonte sans toucher au site en ligne.
+      # Le dossier functions/ a la racine est embarque automatiquement par
+      # wrangler : c'est lui qui fournit POST /api/contact.
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:

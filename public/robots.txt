@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://dommoshipping.com/sitemap-index.xml

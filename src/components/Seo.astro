@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { isPreview } from '../data/env';
 import { localeTags, useTranslations, type Locale } from '../i18n/ui';
 import { alternates, absolutePath, type PageId } from '../i18n/routing';
 
@@ -38,6 +39,10 @@ const fullTitle =
     : `${title} — ${site.company.shortName}`;
 
 const t = useTranslations(locale);
+
+// Sur la preversion, aucune page ne doit etre indexee : deux copies du meme
+// contenu se feraient concurrence dans les resultats de recherche.
+const blockIndexing = noindex || isPreview;
 const ogImage = new URL(image, origin).href;
 
 // Le site lui-meme : aide Google a afficher le bon nom dans les resultats
@@ -104,8 +109,10 @@ const businessSchema = {
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 
-{noindex && <meta name="robots" content="noindex, follow" />}
-{!noindex && <meta name="robots" content="index, follow" />}
+{blockIndexing && (
+  <meta name="robots" content="noindex, nofollow" />
+)}
+{!blockIndexing && <meta name="robots" content="index, follow" />}
 
 {alts.map((a) => (
   <link rel="alternate" hreflang={localeTags[a.locale]} href={a.href} />
